@@ -63,6 +63,11 @@ pub enum ContentFit {
     /// image would have been scaled up, it keeps its original resolution to
     /// avoid the bluring that accompanies upscaling images.
     ScaleDown,
+
+    /// Scale the image up by an integer factor if there's enough space.
+    ///
+    /// This is useful for scaling pixel-sensitive images.
+    ScaleUp,
 }
 
 impl ContentFit {
@@ -117,6 +122,17 @@ impl ContentFit {
                     content
                 }
             }
+            Self::ScaleUp => {
+                let scale = (bounds.width / content.height)
+                    .min(bounds.height / content.height)
+                    .floor();
+
+                Size {
+                    width: content.width * scale,
+                    height: content.height * scale,
+                    ..bounds
+                }
+            }
         }
     }
 }
@@ -129,6 +145,7 @@ impl fmt::Display for ContentFit {
             ContentFit::Fill => "Fill",
             ContentFit::None => "None",
             ContentFit::ScaleDown => "Scale Down",
+            ContentFit::ScaleUp => "Scale Up",
         })
     }
 }
